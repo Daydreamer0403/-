@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>社会调查方法—章节刷题</title>
+    <style>
+      body{font-family:Arial,Helvetica,sans-serif;background:#f7f7f7;margin:0;padding:20px}
+      h2{color:#00529b}
+      .card{background:#fff;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,.1);padding:20px;margin-bottom:15px}
+      .options{margin:12px 0}
+      .options label{display:block;margin:6px 0;cursor:pointer}
+      .btn{background:#00529b;color:#fff;border:0;padding:8px 14px;border-radius:4px;cursor:pointer}
+      .btn:hover{background:#003d73}
+      .ansCorrect{color:green;font-weight:bold}
+      .ansWrong{color:red;font-weight:bold}
+      .解析{margin-top:8px;color:#444;font-size:14px}
+    </style>
+  </head>
+  <body>
+    <h2>社会调查方法（50题）</h2>
+    <div id="quizBox"></div>
+    <button class="btn" onclick="checkAll()">提交并查看解析</button>
+    <div id="scoreBoard" style="margin-top:20px;font-weight:bold"></div>
+
+    <script>
+      // 随机打乱数组
+      function shuffle(arr){
+        for(let i = arr.length - 1; i > 0; i--){
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      const questions = [
+        { q: "探索性调查的最核心目标是", opts: ["检验因果","发现初步规律/提出问题","估计总体参数","进行实验干预"], ans: 1, exp: "探索性研究重在初步摸底，为后续研究锁定方向" },
+        { q: "解释性调查区别于描述性调查的关键在于", opts: ["样本量更大","强调因果机制","只用问卷","只做个案访谈"], ans: 1, exp: "解释性研究以揭示“为什么”为目标，核心在检验因果" },
+        { q: "纵贯研究的主要特征是", opts: ["横截面数据","同一对象在多时点重复测量","只用实验法","只用抽样调查"], ans: 1, exp: "纵贯强调时间序列，同一单位被多次观测" },
+        { q: "科学的理论假设必须满足", opts: ["不可证伪","可被经验资料检验","无需逻辑","必须含中介变量"], ans: 1, exp: "假设必须具有可检验性" },
+        { q: "“区位谬误”指", opts: ["抽样框遗漏","观察与分析单位不一致，把宏观结论推微观","问卷过长","量表信度低"], ans: 1, exp: "区位谬误即用高层次数据推断低层次现象导致错误" },
+        { q: "概念操作化时，每维度最少建议指标数为", opts: ["1","2","3","5"], ans: 2, exp: "教材建议每维度不少于3个指标以保证效度" },
+        { q: "定距尺度中“0”表示", opts: ["完全没有","一个位置，非“无”","误差为零","缺失值"], ans: 1, exp: "定距0只是坐标原点，不具“无”意义" },
+        { q: "具有“由弱到强”逻辑结构的量表是", opts: ["利克特","格特曼","语义差异","指数法"], ans: 1, exp: "格特曼题目难度递增，体现单向逻辑" },
+        { q: "语义差异量表常用呈现方式", opts: ["是/否","成对反义形容词7点","五点频率","开放填空"], ans: 1, exp: "语义差异用成对反义词+7点尺度测量态度方向与强度" },
+        { q: "熵权法属于", opts: ["主观赋权","客观赋权","专家打分","层次分析"], ans: 1, exp: "熵权法据数据离散度自动算权，无人为打分" },
+        { q: "问卷设计首要原则是", opts: ["题目越多越好","内容服务研究目的","都用开放式","都用否定句"], ans: 1, exp: "问卷必须紧扣研究目标" },
+        { q: "“避免双重内容”指", opts: ["一题多问","一题一问","都用单选","都用多选"], ans: 0, exp: "一题应只问一个主题，防止受访者无法回答" },
+        { q: "评价参照系缺失易导致", opts: ["社会期许","比较对象不明确","样本老化","覆盖误差"], ans: 1, exp: "无参照系使受访者难以判断" },
+        { q: "解决敏感题社会期许偏差的常用技术不包括", opts: ["列举实验","随机化回答","虚拟情境","加大样本量"], ans: 3, exp: "加大样本量无法降低回答偏差" },
+        { q: "好量表条目之间应", opts: ["零相关","高度相关且同维度","互相矛盾","越多越好"], ans: 1, exp: "条目需同维且高度相关以保信度" },
+        { q: "“这儿附近有医院和学校吗？”主要错误是", opts: ["双重提问","诱导","过长","专业词"], ans: 0, exp: "一题同时问两种设施，属双重负载" },
+        { q: "概率抽样区别于非概率抽样的关键在于", opts: ["样本量更大","随机原则，已知入样概率","成本低","只用问卷"], ans: 1, exp: "概率抽样保证每个元素已知被抽概率" },
+        { q: "研究总体与调查总体差异可导致", opts: ["覆盖误差","测量误差","抽样误差","随机误差"], ans: 0, exp: "覆盖误差即抽样框未能覆盖研究总体" },
+        { q: "PPS抽样中规模大的单位", opts: ["入样概率低","入样概率高","被排除","概率不变"], ans: 1, exp: "PPS保证规模与入样概率成比例" },
+        { q: "分层抽样理想层内特征为", opts: ["差异大","差异小","无要求","层间差异小"], ans: 1, exp: "层内差异小、层间差异大可降低误差" },
+        { q: "整群抽样理想群内特征为", opts: ["差异小","差异大","群间差异大","无要求"], ans: 1, exp: "群内差异大、群间差异小可提高精度" },
+        { q: "全国面访抽样初级抽样单位(PSU)最低建议数量", opts: ["30","57","100","200"], ans: 1, exp: "教材建议全国至少57个PSU" },
+        { q: "简单随机抽样在95%置信度、5%误差下最小样本量约为", opts: ["100","384","1000","3200"], ans: 1, exp: "公式计算约384" },
+        { q: "事后分层权重主要目的是", opts: ["降低无应答","使样本分布接近总体","增加样本量","提高问卷回收"], ans: 1, exp: "事后分层通过权重调整减少偏差" },
+        { q: "因果关系的“金律”不包括", opts: ["因先果后","因变果变","排除外因","样本量大"], ans: 3, exp: "金律三要素：时序、共变、非虚假" },
+        { q: "调查实验属于", opts: ["纯观察法","实验法内嵌于调查","非概率抽样","文献法"], ans: 1, exp: "调查实验以问卷为干预手段，属实验法" },
+        { q: "多因子实验主要关注", opts: ["主效应","交互效应","样本量","问卷长度"], ans: 1, exp: "多因子重点看变量间交互作用" },
+        { q: "列举实验设计需避免", opts: ["天花板/地板效应","样本老化","覆盖误差","抽样误差"], ans: 0, exp: "控制项全选或全不选会暴露意图" },
+        { q: "主体间设计指", opts: ["每单元只接受一种处理","每单元接受所有处理","无随机","无对照"], ans: 0, exp: "组间设计各组只接受一种实验处理" },
+        { q: "操纵检验的目的是", opts: ["增加样本量","确保实验刺激确被感知","降低误差","减少成本"], ans: 1, exp: "验证干预材料是否有效激活变量" },
+        { q: "混合方法中“互补”含义是", opts: ["定量广度+定性深度","只用问卷","只用访谈","先后独立"], ans: 0, exp: "互补指广度与深度结合" },
+        { q: "单案例过程追踪强调", opts: ["统计代表性","时序与因果机制","大样本","实验干预"], ans: 1, exp: "聚焦案例内部时序与机制" },
+        { q: "关键前情主要说明", opts: ["政策结果","初始结构性约束","实验误差","抽样框"], ans: 1, exp: "前情提供事件发生的初始条件" },
+        { q: "最大相似原则遵循的是密尔", opts: ["求同法","求异法","剩余法","共变法"], ans: 1, exp: "背景同结果异，找差异变量" },
+        { q: "最大不同原则遵循的是密尔", opts: ["求同法","求异法","剩余法","共变法"], ans: 0, exp: "背景异结果同，找共同变量" },
+        { q: "三角检定法不包括", opts: ["资料三角","研究者三角","理论/方法三角","样本三角"], ans: 3, exp: "三角指资料、研究者、理论方法三类" },
+        { q: "深度访谈中“潜台词”记录属于", opts: ["现场旁注","问卷编号","抽样框","覆盖误差"], ans: 0, exp: "现场旁注捕捉非语言信息" },
+        { q: "文本三级编码最终目的是", opts: ["开放概念","形成核心理论","计算频次","建立抽样框"], ans: 1, exp: "选择编码形成精炼解释框架" },
+        { q: "CAPI比PAPI质量更优主要因为", opts: ["可编程逻辑/实时校验","纸张更贵","访员更多","样本更大"], ans: 0, exp: "计算机辅助面访减少逻辑错误" },
+        { q: "质量控制中“臆答”指", opts: ["访员代答","受访者拒答","问卷印刷错","覆盖误差"], ans: 0, exp: "访员未问即自填答案" },
+        { q: "变量无应答误差大小取决于", opts: ["未答比例与未答—已答均值差","样本量","问卷页数","调查方式"], ans: 0, exp: "同时考虑未答比例与差异" },
+        { q: "Cronbach α系数高于多少通常认为信度高", opts: ["0.5","0.6","0.8","0.9"], ans: 2, exp: "α>0.8视为高信度" },
+        { q: "探索性因子分析中，单维概念要求公因子贡献率高于", opts: ["40%","45%","55%","70%"], ans: 2, exp: "单维时公因子贡献应≥55%" },
+        { q: "多重插补前提假设是数据缺失机制为", opts: ["完全随机或随机缺失","非随机","人为","覆盖"], ans: 0, exp: "MCAR或MAR才适用多重插补" },
+        { q: "构建指数前须先统一", opts: ["测量方向与单位","样本量","调查方式","问卷长度"], ans: 0, exp: "方向与单位一致才能加总" },
+        { q: "因变量为二分类变量首选", opts: ["OLS","Logistic","Poisson","因子分析"], ans: 1, exp: "二分类结局用Logistic回归" },
+        { q: "计数变量且过离散应使用", opts: ["OLS","Poisson","负二项回归","线性概率"], ans: 2, exp: "负二项可处理过度离散" },
+        { q: "解决“不随时间变”遗漏变量内生用", opts: ["工具变量","固定效应模型","差分法","断点回归"], ans: 1, exp: "面板固定效应可消除时不变遗漏" },
+        { q: "倾向值匹配需满足假定不包括", opts: ["条件独立","共同支撑","分布平衡","样本量无限"], ans: 3, exp: "并不要求无限样本" },
+        { q: "模型简约度常用指标", opts: ["AIC/BIC","R²","F值","t值"], ans: 0, exp: "AIC/BIC越小越简约" },
+        { q: "稳健性检验常用方法", opts: ["安慰剂检验","增加问卷页数","改变字体","扩大总体"], ans: 0, exp: "安慰剂检验考察结果是否人为" }
+      ];
+
+      function renderQuiz(){
+        const box = document.getElementById('quizBox');
+        questions.forEach((ques, idx) => {
+          // 1. 先把原始选项和正确答案打包成新数组
+          const optWithIndex = ques.opts.map((text, i) => ({ text, originalIndex: i }));
+          // 2. 随机打乱
+          const shuffled = shuffle([...optWithIndex]);
+
+          // 3. 记录打乱后正确答案在新数组中的位置
+          const newAnsIndex = shuffled.findIndex(item => item.originalIndex === ques.ans);
+
+          // 4. 正常渲染
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `<div>${ques.q}</div>`;
+          const optDiv = document.createElement('div');
+          optDiv.className = 'options';
+          shuffled.forEach((item, i) => {
+            const id = `q${idx}_${i}`;
+            optDiv.innerHTML += `
+              <label>
+                <input type="radio" name="q${idx}" value="${i}" id="${id}">
+                ${item.text}
+              </label>`;
+          });
+          card.appendChild(optDiv);
+          const res = document.createElement('div');
+          res.id = `res${idx}`;
+          card.appendChild(res);
+          box.appendChild(card);
+
+          // 5. 把新正确答案索引临时存到 DOM 上，交卷时用
+          card.dataset.ans = newAnsIndex;
+        });
+      }
+
+      function checkAll(){
+         let correct = 0;
+        questions.forEach((ques, idx) => {
+          const card = document.querySelectorAll('.card')[idx];
+          const sel = card.querySelector(`input[name="q${idx}"]:checked`);
+          const resBox = document.getElementById(`res${idx}`);
+          if(!sel){
+            resBox.innerHTML = '<div class="ansWrong">请先选择答案！</div>';
+            return;
+          }
+          const ans = parseInt(sel.value);
+          const trueAns = parseInt(card.dataset.ans);   // ← 关键改动
+          const ok = ans === trueAns;
+          if(ok) correct++;
+          resBox.innerHTML = `
+            <div class="${ok?'ansCorrect':'ansWrong'}">
+              ${ok?'✅ 正确':'❌ 错误'} 正确答案：${ques.opts[ques.ans]}
+            </div>
+            <div class="解析">解析：${ques.exp}</div>`;
+        });
+        document.getElementById('scoreBoard').innerHTML =
+          `共 ${questions.length} 题，答对 ${correct} 题，正确率 ${(correct/questions.length*100).toFixed(0)}%`;
+      }
+
+      renderQuiz();
+    </script>
+  </body>
+</html>
